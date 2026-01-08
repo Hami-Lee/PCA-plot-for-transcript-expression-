@@ -1,0 +1,118 @@
+###Import programs on Python##
+import sklearn
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import numpy as np
+from matplotlib.patches import Ellipse
+import matplotlib.transforms as transforms
+
+### PCA plot of long-read nanopore sequencing data of the short-length transcripts from the 3' region of CACNA1S### 
+## read data file in csv ##
+df = pd.read_csv("CACNA1S_tp.csv", sep=",", index_col=0)
+df = df.reset_index(drop=True)
+
+print(df.head(5))
+loadfile = "PCA_loadings.csv"
+
+x = pd.read_csv("CACNA1S_tp.csv", sep=",")
+x = df.iloc[:, 3:]
+print(x.head(5))
+x = StandardScaler().fit_transform(x)
+
+## Create data frame ##
+dataset1 = df['Tissue']
+dataset1 = pd.DataFrame(data=dataset1, columns = ['Tissue'])
+
+pca = PCA(n_components=2)
+principalComponents = pca.fit_transform(x)
+
+transcripts = df.columns[3:]
+
+loadings = pd.DataFrame(pca.components_.T, columns=['PC1', 'PC2'], index=transcripts)
+loadings.to_csv(loadfile)
+    
+principalDf = pd.DataFrame(data = principalComponents, columns = ['PC1', 'PC2'])
+TissueDf = pd.concat([principalDf, dataset1['Tissue']], axis = 1)
+TissueDf.to_csv("principalDf.csv")
+
+## PCA ##
+
+principalComponents = principalComponents.T
+print(principalComponents[0])
+print("The PCA explained variance ratio is:")
+print(pca.explained_variance_ratio_)
+fig = plt.figure(figsize = (10,10))
+ax = fig.add_subplot(1,1,1) 
+PC1 = "PC1: " + str(pca.explained_variance_ratio_[0] * 100)[:4] + "%"
+ax.set_xlabel(PC1, fontsize = 15)
+PC2 = "PC2: " + str(pca.explained_variance_ratio_[1] * 100)[:4] + "%"
+ax.set_ylabel(PC2, fontsize = 15)
+ax.set_title("CACNA1S", fontsize = 20)
+ax.scatter(principalComponents[0][0:7], principalComponents[1][0:7], c='r', alpha=0.5, s = 50)
+ax.scatter(principalComponents[0][7:14], principalComponents[1][7:14], c='g', alpha=0.5, s = 50)
+ax.scatter(principalComponents[0][14:19], principalComponents[1][14:19], c= 'y',alpha=0.5, s = 50)
+ax.scatter(principalComponents[0][19:27], principalComponents[1][19:27], c='b',alpha=0.5, s = 50)
+ax.scatter(principalComponents[0][17:25], principalComponents[1][17:25], c='c', alpha=0.5, s = 50)
+ax.scatter(principalComponents[0][25:32], principalComponents[1][25:32], c='m', alpha=0.5, s = 50)
+
+ax.legend(['5238', '5244', '5298', '5346', '5579', '5717'])
+ax.grid()
+plt.savefig("CACNA1S_in_")
+
+### PCA plot of long-read nanopore sequencing data of the short-length transcripts from the 3' region of CACNA1S###
+
+## read data file in csv ##
+df = pd.read_csv("CACNA1F_individuals.csv", sep=",", index_col=0)
+df = df.reset_index(drop=True)
+
+print(df.head(5))
+loadfile = "PCA_loadings.csv"
+
+x = pd.read_csv("CACNA1F_individuals.csv", sep=",")
+x = df.iloc[:, 3:]
+print(x.head(5))
+        
+x = StandardScaler().fit_transform(x)
+
+## Create data frame ##
+dataset1 = df['Tissue']
+dataset1 = pd.DataFrame(data=dataset1, columns = ['Tissue'])
+
+pca = PCA(n_components=2)
+principalComponents = pca.fit_transform(x)
+
+transcripts = df.columns[3:]
+
+loadings = pd.DataFrame(pca.components_.T, columns=['PC1', 'PC2'], index=transcripts)
+loadings.to_csv(loadfile)
+
+principalDf = pd.DataFrame(data = principalComponents, columns = ['PC1', 'PC2'])
+TissueDf = pd.concat([principalDf, dataset1['Tissue']], axis = 1)
+TissueDf.to_csv("principalDf.csv")
+
+##PCA##
+
+principalComponents = principalComponents.T
+print(principalComponents[0])
+print("The PCA explained variance ratio is:")
+print(pca.explained_variance_ratio_)
+fig = plt.figure(figsize = (10,10))
+ax = fig.add_subplot(1,1,1) 
+PC1 = "PC1: " + str(pca.explained_variance_ratio_[0] * 100)[:4] + "%"
+ax.set_xlabel(PC1, fontsize = 15)
+PC2 = "PC2: " + str(pca.explained_variance_ratio_[1] * 100)[:4] + "%"
+ax.set_ylabel(PC2, fontsize = 15)
+ax.set_title("CACNA1F", fontsize = 20)
+ax.scatter(principalComponents[0][0:8], principalComponents[1][0:8], alpha=0.5, c='r', s = 50)
+ax.scatter(principalComponents[0][8:14], principalComponents[1][8:14], alpha=0.5, c='g', s = 50)
+ax.scatter(principalComponents[0][14:22], principalComponents[1][14:22], alpha=0.5, c= 'y', s = 50)
+ax.scatter(principalComponents[0][22:30], principalComponents[1][22:30], alpha=0.5, c='b', s = 50)
+ax.scatter(principalComponents[0][30:38], principalComponents[1][30:38], alpha=0.5, c='c', s = 50)
+ax.scatter(principalComponents[0][38:46], principalComponents[1][38:46], alpha=0.5, c='m', s = 50)
+
+ax.legend(['5238', '5244', '5298', '5346', '5579', '5717'])
+ax.grid()
+plt.savefig("CACNA1F_individuals")
+
